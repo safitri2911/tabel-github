@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabel Dinamis Mahasiswa</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #4d3061;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: #8f809a;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    h1, h2 {
+      margin-top: 0;
+      color: #222;
+    }
+
+    .form-section,
+    .search-section {
+      margin-bottom: 24px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #9b147b;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #921189;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #8000b3;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+
+    th {
+      background: #ff00ff;
+      color: white;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+    }
+
+    th:hover {
+      background: #b000b3;
+    }
+
+    tr:hover {
+      background: #f1f7ff;
+    }
+
+    .info {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .sort-indicator {
+      margin-left: 6px;
+      font-size: 12px;
+    }
+
+    .empty-message {
+      text-align: center;
+      padding: 16px;
+      color: #888;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+      }
+
+      .container {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Tabel Dinamis Data Mahasiswa</h1>
+
+    <div class="form-section">
+      <h2>Tambah Data Mahasiswa</h2>
+      <div class="form-grid">
+        <input type="text" id="nama" placeholder="Masukkan nama" />
+        <input type="text" id="nim" placeholder="Masukkan NIM" />
+        <input type="text" id="jurusan" placeholder="Masukkan jurusan" />
+        <input type="number" id="ipk" placeholder="Masukkan IPK" step="0.01" min="0" max="4" />
+      </div>
+      <button onclick="tambahMahasiswa()">Tambah ke Tabel</button>
+    </div>
+
+    <div class="search-section">
+      <h2>Pencarian</h2>
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Cari berdasarkan nama atau NIM..."
+        onkeyup="renderTable()"
+      />
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortData('nama')">Nama <span class="sort-indicator" id="sort-nama"></span></th>
+            <th onclick="sortData('nim')">NIM <span class="sort-indicator" id="sort-nim"></span></th>
+            <th onclick="sortData('jurusan')">Jurusan <span class="sort-indicator" id="sort-jurusan"></span></th>
+            <th onclick="sortData('ipk')">IPK <span class="sort-indicator" id="sort-ipk"></span></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="info" id="infoText"></div>
+  </div>
+
+  <script>
+    const mahasiswa = [
+      { nama: "Safitri", nim: "123456", jurusan: "Teknik Informatika", ipk: 3.7 },
+      { nama: "Wahyuni", nim: "234567", jurusan: "Arsitektur", ipk: 3.8 },
+      { nama: "Mahpudoh", nim: "345678", jurusan: "Teknik Elektro", ipk: 3.8 },
+      { nama: "Rahayu", nim: "456789", jurusan: "Ilmu Komputer", ipk: 3.6 }
+    ];
+
+    let currentSortColumn = "";
+    let currentSortOrder = "asc";
+
+    function renderTable() {
+      const tableBody = document.getElementById("tableBody");
+      const searchValue = document.getElementById("searchInput").value.toLowerCase();
+
+      let filteredData = mahasiswa.filter((item) => {
+        return (
+          item.nama.toLowerCase().includes(searchValue) ||
+          item.nim.toLowerCase().includes(searchValue)
+        );
+      });
+
+      if (currentSortColumn) {
+        filteredData.sort((a, b) => {
+          let valueA = a[currentSortColumn];
+          let valueB = b[currentSortColumn];
+
+          if (currentSortColumn === "ipk") {
+            valueA = parseFloat(valueA);
+            valueB = parseFloat(valueB);
+          } else {
+            valueA = valueA.toString().toLowerCase();
+            valueB = valueB.toString().toLowerCase();
+          }
+
+          if (valueA < valueB) return currentSortOrder === "asc" ? -1 : 1;
+          if (valueA > valueB) return currentSortOrder === "asc" ? 1 : -1;
+          return 0;
+        });
+      }
+
+      tableBody.innerHTML = "";
+
+      if (filteredData.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="4" class="empty-message">Data tidak ditemukan</td>
+          </tr>
+        `;
+      } else {
+        filteredData.forEach((item) => {
+          tableBody.innerHTML += `
+            <tr>
+              <td>${item.nama}</td>
+              <td>${item.nim}</td>
+              <td>${item.jurusan}</td>
+              <td>${item.ipk}</td>
+            </tr>
+          `;
+        });
+      }
+
+      document.getElementById("infoText").textContent =
+        `Menampilkan ${filteredData.length} dari ${mahasiswa.length} data mahasiswa`;
+
+      updateSortIndicators();
+    }
+
+    function sortData(column) {
+      if (currentSortColumn === column) {
+        currentSortOrder = currentSortOrder === "asc" ? "desc" : "asc";
+      } else {
+        currentSortColumn = column;
+        currentSortOrder = "asc";
+      }
+
+      renderTable();
+    }
+
+    function updateSortIndicators() {
+      const columns = ["nama", "nim", "jurusan", "ipk"];
+      columns.forEach((col) => {
+        const indicator = document.getElementById(`sort-${col}`);
+        if (col === currentSortColumn) {
+          indicator.textContent = currentSortOrder === "asc" ? "▲" : "▼";
+        } else {
+          indicator.textContent = "";
+        }
+      });
+    }
+
+    function tambahMahasiswa() {
+      const nama = document.getElementById("nama").value.trim();
+      const nim = document.getElementById("nim").value.trim();
+      const jurusan = document.getElementById("jurusan").value.trim();
+      const ipk = document.getElementById("ipk").value.trim();
+
+      if (!nama || !nim || !jurusan || !ipk) {
+        alert("Semua field harus diisi.");
+        return;
+      }
+
+      const ipkNumber = parseFloat(ipk);
+      if (isNaN(ipkNumber) || ipkNumber < 0 || ipkNumber > 4) {
+        alert("IPK harus berupa angka antara 0 sampai 4.");
+        return;
+      }
+
+      mahasiswa.push({
+        nama,
+        nim,
+        jurusan,
+        ipk: ipkNumber
+      });
+
+      document.getElementById("nama").value = "";
+      document.getElementById("nim").value = "";
+      document.getElementById("jurusan").value = "";
+      document.getElementById("ipk").value = "";
+
+      renderTable();
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>
